@@ -149,6 +149,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="msg on" id="gateerr" hidden></div>
     <button type="button" class="ghost" id="gateout" hidden>Entrar con otra cuenta</button>
     <p class="note">Los datos se guardan en el Google Drive del administrador. Cada usuario solo ve lo que él mismo registra.</p>
+    <details class="cfg"><summary>¿Quieres la app para tu propio hogar?</summary>
+      <p class="note">1. Abre el <a id="kitlink" href="#" target="_blank" rel="noopener">kit de instalación</a>, haz una copia y sigue los 4 pasos que trae arriba (5 minutos). Tú quedarás como administrador.</p>
+      <p class="note">2. Pega aquí la URL de tu script (la que termina en /exec):</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="apiin" placeholder="https://script.google.com/macros/s/…/exec" aria-label="URL de tu script" style="flex:1 1 240px"><button type="button" id="apigo">Conectar mi hogar</button></div>
+    </details>
   </div>
 </div>
 <div id="app" hidden>
@@ -299,7 +304,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="note" style="margin-top:-6px">Quien entre con Google por primera vez queda <b>pendiente</b> hasta que lo actives. Un <b>usuario</b> solo ve, edita y borra lo que él mismo registra en Gastos del mes, Obra y pagos de deudas. Un <b>administrador</b> ve y edita todo.</p>
   <div class="scroll"><table class="stack ut"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody id="urows"></tbody></table></div>
   <div class="msg" id="umsg" style="margin-top:10px"></div>
-  <p class="note">Para invitar a alguien, envíale el enlace de esta página. Cuando entre con su Google aparecerá aquí como pendiente.</p>
+  <p class="note">Para invitar a alguien, envíale este enlace. Cuando entre con su Google aparecerá aquí como pendiente y tú lo activas.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input id="invite" readonly aria-label="Enlace de invitación" style="flex:1 1 280px"><button type="button" id="copyinv">Copiar enlace</button></div>
   <h2 style="margin-top:28px">Respaldo</h2>
   <p class="note" style="margin-top:-6px">Cada domingo en la noche se guarda una copia de la base en la carpeta "Respaldos Gastos del hogar" de tu Drive (se conservan las últimas 8). También puedes hacer una copia ahora.</p>
   <button type="button" id="backup">Hacer respaldo ahora</button>
@@ -312,7 +318,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>{
 /* ===== CONFIGURACIÓN: pega aquí tus dos valores ===== */
 const CLIENT_ID='299704969440-s8c5s9ddk4fg5qt6sl1dtar5t8dlehbs.apps.googleusercontent.com'; // Google Cloud > Credenciales > ID de cliente OAuth
-const API_URL='https://script.google.com/macros/s/AKfycbw7Ci49jxWx8R1XDdsSSXAgXY0qXjU8g20rMUB3-bfvc6w0L-NIa7IeeKVUCRf_qMxggA/exec';          // Apps Script > Implementar > URL de la aplicación web
+const DEFAULT_API='https://script.google.com/macros/s/AKfycbw7Ci49jxWx8R1XDdsSSXAgXY0qXjU8g20rMUB3-bfvc6w0L-NIa7IeeKVUCRf_qMxggA/exec'; // hogar principal
+const KIT_URL='https://script.google.com/d/1LieNPArgWgrivaV33dgWHpQZju_pUGoA19l3xWXVaH4PEPqJP-VaTxof/edit?usp=sharing'; // kit para crear otro hogar
+const API_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+let API_URL=DEFAULT_API;
+try{const q=new URLSearchParams(location.search).get('api');if(q&&API_RE.test(q)){localStorage.setItem('gh-api',q);history.replaceState(null,'',location.pathname+location.hash)}const s=localStorage.getItem('gh-api');if(s&&API_RE.test(s))API_URL=s}catch(e){}
 /* ==================================================== */
 const CATS=["Vivienda","Servicios públicos","Mercado","Transporte","Salud","Educación","Restaurantes","Entretenimiento","Ropa y cuidado","Créditos y tarjetas","Ahorro","Mascotas","Otros"];
 const $=id=>document.getElementById(id);
@@ -625,6 +635,9 @@ $('backup').addEventListener('click',async()=>{const b=$('backup');b.disabled=tr
   try{const r=await api('backup');say('Respaldo creado: '+r.respaldo,'bmsg')}catch(e){say(e.message,'bmsg')}finally{b.disabled=false;b.textContent='Hacer respaldo ahora'}});
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(location.protocol==='file:'){gate('Así no puede abrir.','Esta app no funciona con doble clic sobre el archivo, porque Google no permite iniciar sesión desde un archivo local. En el PC usa "Abrir Gastos del hogar.bat" o el enlace de GitHub Pages.',false)}
+$('kitlink').href=KIT_URL;$('invite').value=location.origin+location.pathname+'?api='+encodeURIComponent(API_URL);
+$('copyinv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('invite').value);say('Enlace copiado. Envíaselo a tu familia.','umsg')}catch(e){$('invite').select()}});
+$('apigo').addEventListener('click',()=>{const v=$('apiin').value.trim();if(!API_RE.test(v)){$('gateerr').hidden=false;$('gateerr').textContent='Esa URL no es válida: debe empezar por https://script.google.com/macros/s/ y terminar en /exec.';return}try{localStorage.setItem('gh-api',v);localStorage.removeItem('gh-token')}catch(e){}location.href=location.pathname});
 $('logout').addEventListener('click',logout);$('gateout').addEventListener('click',logout);
 if(location.protocol!=='file:')initGoogle();
 }</script>
