@@ -259,6 +259,8 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 .facrow{display:flex;flex-direction:column;gap:8px}
 .fbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--acc);color:var(--acc);background:rgba(0,132,255,.06);font-weight:600;align-self:flex-start}
 .fbtn:hover{background:rgba(0,132,255,.12)}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px}.fbtn.sec{border-style:solid;border-color:var(--line);color:var(--soft);background:transparent;font-weight:500}
+@media(max-width:600px){.fbtns .fbtn{flex:1 1 100%}}
 .fstat{font-size:13.5px;line-height:1.45;color:var(--soft)}.fstat:empty{display:none}
 .fstat.ok{color:var(--ink);background:rgba(16,185,129,.08);border-left:4px solid var(--ok);padding:8px 10px;border-radius:8px}
 .fstat.bad{color:var(--over);background:rgba(239,68,68,.07);border-left:4px solid var(--over);padding:8px 10px;border-radius:8px}
@@ -299,7 +301,7 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
   <form class="card" id="f" autocomplete="off">
     <h2 id="ftitle">Registrar gasto</h2>
     <div class="form">
-      <div class="full facrow"><button type="button" class="fbtn" id="fgbtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leer factura</button><input type="file" id="fgfile" accept="image/*,application/pdf" hidden><div class="fstat" id="fgstat" aria-live="polite"></div></div>
+      <div class="full facrow"><div class="fbtns"><button type="button" class="fbtn" id="fgcbtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tomar foto de la factura</button><button type="button" class="fbtn sec" id="fgbtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Subir foto o PDF</button></div><input type="file" id="fgcam" accept="image/*" capture="environment" hidden><input type="file" id="fgfile" accept="image/*,application/pdf" hidden><div class="fstat" id="fgstat" aria-live="polite"></div></div>
       <div class="full"><label for="desc">Descripción</label><input id="desc" required maxlength="80" placeholder="Ej. Mercado del sábado"></div>
       <div><label for="monto">Valor (COP)</label><input id="monto" required inputmode="numeric" placeholder="0"></div>
       <div><label for="fecha">Fecha</label><input id="fecha" type="date" required></div>
@@ -430,7 +432,7 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 <div id="v-obra" hidden>
 <section class="band"><div class="wrap grid">
   <form class="card" id="of" autocomplete="off"><h2 id="oftitle">Registrar gasto de la obra</h2><div class="form">
-    <div class="full facrow"><button type="button" class="fbtn" id="fobtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leer factura</button><input type="file" id="fofile" accept="image/*,application/pdf" hidden><div class="fstat" id="fostat" aria-live="polite"></div></div>
+    <div class="full facrow"><div class="fbtns"><button type="button" class="fbtn" id="focbtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tomar foto de la factura</button><button type="button" class="fbtn sec" id="fobtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Subir foto o PDF</button></div><input type="file" id="focam" accept="image/*" capture="environment" hidden><input type="file" id="fofile" accept="image/*,application/pdf" hidden><div class="fstat" id="fostat" aria-live="polite"></div></div>
     <div class="full"><label for="oobra">Obra</label><input id="oobra" list="obralist" maxlength="40" placeholder="Ej. Piso 202"><datalist id="obralist"></datalist></div>
     <div class="full"><label for="odesc">Descripción</label><input id="odesc" required maxlength="80" placeholder="Ej. 20 bultos de cemento"></div>
     <div><label for="oval">Valor (COP)</label><input id="oval" inputmode="numeric" required></div>
@@ -1069,7 +1071,7 @@ async function facB64(file){
 const facFmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
 const facEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const facCats=()=>[...document.getElementById('cat').options].map(o=>o.value);
-async function facLeer(k,file){const b=document.getElementById(k+'btn');b.disabled=true;FAC[k]=null;facStat(k,'Leyendo la factura… puede tardar unos segundos.','wait');
+async function facLeer(k,file){const bs=[document.getElementById(k+'btn'),document.getElementById(k+'cbtn')].filter(Boolean);bs.forEach(x=>x.disabled=true);FAC[k]=null;facStat(k,'Leyendo la factura… puede tardar unos segundos.','wait');
   try{const {mime,data}=await facB64(file);const r=await api('factura',{mime,data,nombre:file.name,cats:facCats()});
     FAC[k]={url:r.archivo.url,id:r.archivo.id};const d=r.datos;const ver=`<a href="${facEsc(r.archivo.url)}" target="_blank" rel="noopener">Ver factura</a>`;
     if(!d){facStat(k,'Guardé la factura, pero no la pude leer: '+facEsc(r.error||'')+' Llena los datos a mano; la factura quedará ligada al gasto. '+ver,'bad');return}
@@ -1083,8 +1085,8 @@ async function facLeer(k,file){const b=document.getElementById(k+'btn');b.disabl
     facStat(k,`<b>Factura leída:</b> ${facEsc(d.proveedor||'sin nombre')} · ${d.total?facFmt(d.total):'sin total'}${d.fecha?' · '+d.fecha.split('-').reverse().join('/'):''}${lim}.${ojo} Revisa los datos y pulsa guardar. ${ver}`,'ok');
     if(window.confeti&&d.total&&d.confianza!=='baja')confeti()}
   catch(err){facStat(k,'No se pudo leer la factura: '+facEsc(err.message),'bad')}
-  finally{b.disabled=false;document.getElementById(k+'file').value=''}}
-['fg','fo'].forEach(k=>{const b=document.getElementById(k+'btn'),f=document.getElementById(k+'file');if(!b)return;b.addEventListener('click',()=>f.click());f.addEventListener('change',()=>{if(f.files[0])facLeer(k,f.files[0])})});
+  finally{bs.forEach(x=>x.disabled=false)}}
+['fg','fo'].forEach(k=>[['btn','file'],['cbtn','cam']].forEach(([bi,fi])=>{const b=document.getElementById(k+bi),f=document.getElementById(k+fi);if(!b||!f)return;b.addEventListener('click',()=>f.click());f.addEventListener('change',()=>{const x=f.files[0];f.value='';if(x)facLeer(k,x)})}));
 ['cancel','ocancel'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',()=>{const k=i?'fo':'fg';FAC[k]=null;facStat(k,'')})});
 (()=>{const box=document.getElementById('iabox');if(!box)return;const st=document.getElementById('iast'),del=document.getElementById('iadel');
   const show=on=>{st.textContent=on?'Clave guardada: el lector de facturas está activo.':'Aún no hay clave: el botón "Leer factura" no funcionará hasta que la pongas.';st.style.color=on?'var(--ok)':'var(--soft)';del.hidden=!on};
