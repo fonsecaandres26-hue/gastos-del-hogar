@@ -254,6 +254,17 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 .confeti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:conf 1.8s ease-in forwards}
 @keyframes conf{to{transform:translateY(105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.mascota *,.confeti i{animation:none!important}.confeti{display:none}}
+
+/* Lector de facturas */
+.facrow{display:flex;flex-direction:column;gap:8px}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--acc);color:var(--acc);background:rgba(0,132,255,.06);font-weight:600;align-self:flex-start}
+.fbtn:hover{background:rgba(0,132,255,.12)}
+.fstat{font-size:13.5px;line-height:1.45;color:var(--soft)}.fstat:empty{display:none}
+.fstat.ok{color:var(--ink);background:rgba(16,185,129,.08);border-left:4px solid var(--ok);padding:8px 10px;border-radius:8px}
+.fstat.bad{color:var(--over);background:rgba(239,68,68,.07);border-left:4px solid var(--over);padding:8px 10px;border-radius:8px}
+.fstat.wait::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:girar .8s linear infinite;vertical-align:-1px}
+@keyframes girar{to{transform:rotate(360deg)}}
+.flink{display:inline-block;margin-top:2px;font-size:13px;color:var(--acc);font-weight:500}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -287,6 +298,7 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
   <form class="card" id="f" autocomplete="off">
     <h2 id="ftitle">Registrar gasto</h2>
     <div class="form">
+      <div class="full facrow"><button type="button" class="fbtn" id="fgbtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leer factura</button><input type="file" id="fgfile" accept="image/*,application/pdf" hidden><div class="fstat" id="fgstat" aria-live="polite"></div></div>
       <div class="full"><label for="desc">Descripción</label><input id="desc" required maxlength="80" placeholder="Ej. Mercado del sábado"></div>
       <div><label for="monto">Valor (COP)</label><input id="monto" required inputmode="numeric" placeholder="0"></div>
       <div><label for="fecha">Fecha</label><input id="fecha" type="date" required></div>
@@ -417,6 +429,7 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 <div id="v-obra" hidden>
 <section class="band"><div class="wrap grid">
   <form class="card" id="of" autocomplete="off"><h2 id="oftitle">Registrar gasto de la obra</h2><div class="form">
+    <div class="full facrow"><button type="button" class="fbtn" id="fobtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leer factura</button><input type="file" id="fofile" accept="image/*,application/pdf" hidden><div class="fstat" id="fostat" aria-live="polite"></div></div>
     <div class="full"><label for="oobra">Obra</label><input id="oobra" list="obralist" maxlength="40" placeholder="Ej. Piso 202"><datalist id="obralist"></datalist></div>
     <div class="full"><label for="odesc">Descripción</label><input id="odesc" required maxlength="80" placeholder="Ej. 20 bultos de cemento"></div>
     <div><label for="oval">Valor (COP)</label><input id="oval" inputmode="numeric" required></div>
@@ -500,6 +513,11 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
   <p class="note" style="margin-top:-6px">Quien entre con Google por primera vez queda <b>pendiente</b> hasta que lo actives. Un <b>usuario</b> solo ve, edita y borra lo que él mismo registra en Gastos del mes, Obra y pagos de deudas. Un <b>administrador</b> ve y edita todo.</p>
   <div class="scroll"><table class="stack ut"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody id="urows"></tbody></table></div>
   <div class="msg" id="umsg" style="margin-top:10px"></div>
+  <details class="cfg" id="iabox"><summary>Lector de facturas con IA</summary>
+    <p class="note">Para leer facturas con IA, crea una clave gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> con tu cuenta de Google (botón "Crear clave de API") y pégala aquí. Se guarda en tu script, no en la hoja. Las fotos de las facturas quedan en la carpeta "Facturas Gastos del hogar" de tu Drive.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="iakey" type="password" autocomplete="off" placeholder="Pega aquí la clave de la API de Gemini" style="flex:1 1 260px" aria-label="Clave de la API de Gemini"><button type="button" class="pri" id="iasave">Guardar clave</button><button type="button" id="iadel" hidden>Quitar clave</button></div>
+    <div class="note" id="iast" style="margin-top:8px"></div>
+  </details>
   <p class="note">Para invitar a alguien, envíale este enlace. Cuando entre con su Google aparecerá aquí como pendiente y tú lo activas.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input id="invite" readonly aria-label="Enlace de invitación" style="flex:1 1 280px"><button type="button" id="copyinv">Copiar enlace</button></div>
   <h2 style="margin-top:28px">Respaldo</h2>
@@ -535,7 +553,7 @@ const listOf=s=>(s?.docs||(Array.isArray(s)?s:[])).map(d=>({id:d.id,...(dataOf(d
 let deudas=[],obra=[],ocfg={nombre:'',presupuesto:0,inicio:''},oEdit=null,dEdit=null,oDel=null;
 let ROLE='usuario',usuarios=[];const isAdm=()=>ROLE==='admin';
 const whoName=e=>{const u=usuarios.find(x=>x.email===e);return u?(u.nombre||u.email):e};
-const byTag=g=>isAdm()&&g.por&&g.por!==me?`<div class="note">Registró: ${esc(whoName(g.por))}</div>`:'';
+const byTag=g=>(isAdm()&&g.por&&g.por!==me?`<div class="note">Registró: ${esc(whoName(g.por))}</div>`:'')+(/^https:\/\/drive\.google\.com\//.test(g.factura||'')?`<a class="flink" href="${esc(g.factura)}" target="_blank" rel="noopener">Ver factura</a>`:'');
 let db=null,me=null,all=[],cfg={p1:'Johanna',p2:'Esposo',pct:50,total:0,cats:{}},mes=today().slice(0,7),editId=null,delId=null;
 
 $('fecha').value=today();
@@ -587,8 +605,9 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();if(!db)return say(
   const fecha=$('fecha').value,id=editId||('g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const old=all.find(g=>g.id===id);
   const doc={descripcion:$('desc').value.trim(),monto,fecha,mes:fecha.slice(0,7),categoria:$('cat').value,paga:$('paga').value,metodo:$('metodo').value,deudaId:$('cat').value==='Créditos y tarjetas'?($('gdeuda').value||null):null,tipoPago:$('cat').value==='Créditos y tarjetas'&&$('gdeuda').value?$('gtipo').value:null,fijo:$('fijo').checked,diaPago:$('fijo').checked?(Math.min(31,Math.max(1,parseN($('dia').value)))||+fecha.slice(8,10)):null,creado:old?.creado||Date.now(),por:old?.por||me||''};
+  if(FAC.fg){doc.factura=FAC.fg.url;doc.facturaId=FAC.fg.id}else if(old&&old.factura){doc.factura=old.factura;doc.facturaId=old.facturaId}
   $('save').disabled=true;
-  try{await db.collection('gastos').doc(id).set(doc);say(editId?'Gasto actualizado.':'Gasto guardado.');mes=doc.mes;resetForm();render()}
+  try{await db.collection('gastos').doc(id).set(doc);FAC.fg=null;facStat('fg','');say(editId?'Gasto actualizado.':'Gasto guardado.');mes=doc.mes;resetForm();render()}
   catch(err){say('No se pudo guardar. Revisa que tengas permiso de edición.')}finally{$('save').disabled=false}});
 $('cancel').addEventListener('click',resetForm);
 $('fijo').addEventListener('change',()=>{$('diaw').hidden=!$('fijo').checked;if($('fijo').checked&&!$('dia').value)$('dia').value=+$('fecha').value.slice(8,10)});
@@ -788,7 +807,8 @@ function oReset(){const ob=$('oobra').value;oEdit=null;$('of').reset();$('oobra'
 $('of').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const v=parseN($('oval').value);if(!v)return say('Escribe el valor.','omsg');
   const id=oEdit||newId('o'),f=$('ofecha').value,old=obra.find(x=>x.id===id);
   const g={obra:$('oobra').value.trim()||null,descripcion:$('odesc').value.trim(),monto:v,fecha:f,mes:f.slice(0,7),etapa:$('oetapa').value,tipo:$('otipo').value,proveedor:$('oprov').value.trim(),paga:$('opaga').value,nota:$('onota').value.trim(),creado:old?.creado||Date.now(),por:old?.por||me||''};
-  try{await db.collection('obra').doc(id).set(g);say(oEdit?'Gasto actualizado.':'Gasto de la obra guardado.','omsg');oReset()}catch(err){say('No se pudo guardar.','omsg')}});
+  if(FAC.fo){g.factura=FAC.fo.url;g.facturaId=FAC.fo.id}else if(old&&old.factura){g.factura=old.factura;g.facturaId=old.facturaId}
+  try{await db.collection('obra').doc(id).set(g);FAC.fo=null;facStat('fo','');say(oEdit?'Gasto actualizado.':'Gasto de la obra guardado.','omsg');oReset()}catch(err){say('No se pudo guardar.','omsg')}});
 $('ocancel').addEventListener('click',oReset);
 $('orows').addEventListener('click',async e=>{const ed=e.target.dataset.oed,dl=e.target.dataset.ode;
   if(ed){const g=obra.find(x=>x.id===ed);if(!g)return;oEdit=ed;$('oobra').value=g.obra||'';$('odesc').value=g.descripcion||'';$('oval').value=(+g.monto).toLocaleString('es-CO');$('ofecha').value=g.fecha;$('oetapa').value=g.etapa;$('otipo').value=g.tipo;$('oprov').value=g.proveedor||'';$('opaga').value=g.paga;$('onota').value=g.nota||'';
@@ -952,6 +972,7 @@ async function api(action,extra={}){
   catch(e){setStatus('bad','Sin conexión con la base de datos. Reintentando…');throw new Error('No hay conexión con la base de datos.')}
   if(!j.ok){if(j.error==='auth')expire();throw new Error(j.error==='permiso'?'No tienes permiso para esto.':j.error||'Error')}
   if(j.me)setMe(j.me);return j}
+window.api=api;
 
 function setStatus(k,t){$('status').className='sync'+(k?' '+k:'');$('status').textContent=t}
 function gate(msg,err,showOut){$('app').hidden=true;$('gate').hidden=false;$('gatemsg').textContent=msg;$('gateerr').hidden=!err;$('gateerr').textContent=err||'';$('gateout').hidden=!showOut;$('gbtn').hidden=!!showOut}
@@ -1028,4 +1049,42 @@ window.confeti=confeti;
 const RE=/(Pago registrado|Pago de arriendo registrado|Listo: se cargaron|Recibo repartido)/;
 document.querySelectorAll('.msg').forEach(el=>new MutationObserver(()=>{if(el.classList.contains('on')&&RE.test(el.textContent)&&el._last!==el.textContent+el._t){el._last=el.textContent+el._t;confeti()}}).observe(el,{attributes:true,childList:true,characterData:true,subtree:true}));
 })();
+</script>
+<script>
+/* ---- Lector de facturas con IA ---- */
+const FAC={fg:null,fo:null};
+function facStat(k,html,cls){const e=document.getElementById(k+'stat');if(!e)return;e.className='fstat'+(cls?' '+cls:'');e.innerHTML=html}
+async function facB64(file){
+  if(file.type==='application/pdf'){if(file.size>6e6)throw new Error('El PDF pesa más de 6 MB.');const b=new Uint8Array(await file.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return{mime:'application/pdf',data:btoa(s)}}
+  if(!/^image\//.test(file.type))throw new Error('Sube una foto o un PDF.');
+  let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error('No se pudo abrir la imagen.'));im.src=URL.createObjectURL(file)})}
+  const W=bmp.width,H=bmp.height,sc=Math.min(1,1800/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  return{mime:'image/jpeg',data:c.toDataURL('image/jpeg',.85).split(',')[1]}}
+const facFmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+const facEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const facCats=()=>[...document.getElementById('cat').options].map(o=>o.value);
+async function facLeer(k,file){const b=document.getElementById(k+'btn');b.disabled=true;FAC[k]=null;facStat(k,'Leyendo la factura… puede tardar unos segundos.','wait');
+  try{const {mime,data}=await facB64(file);const r=await api('factura',{mime,data,nombre:file.name,cats:facCats()});
+    FAC[k]={url:r.archivo.url,id:r.archivo.id};const d=r.datos;const ver=`<a href="${facEsc(r.archivo.url)}" target="_blank" rel="noopener">Ver factura</a>`;
+    if(!d){facStat(k,'Guardé la factura, pero no la pude leer: '+facEsc(r.error||'')+' Llena los datos a mano; la factura quedará ligada al gasto. '+ver,'bad');return}
+    const set=(id,v)=>{const e=document.getElementById(id);if(e&&v)e.value=v};const tot=d.total>0?d.total.toLocaleString('es-CO'):'';
+    if(k==='fg'){set('desc',((d.proveedor&&d.descripcion?d.proveedor+' · '+d.descripcion:d.proveedor||d.descripcion)||'').slice(0,80));set('monto',tot);set('fecha',d.fecha);
+      if(d.categoria&&facCats().includes(d.categoria)){const c=document.getElementById('cat');c.value=d.categoria;c.dispatchEvent(new Event('change',{bubbles:true}))}}
+    else{set('odesc',(d.descripcion||d.proveedor||'').slice(0,80));set('oprov',d.proveedor);set('oval',tot);set('ofecha',d.fecha);
+      const nota=[d.numero?'Factura '+d.numero:'',d.nit?'NIT '+d.nit:''].filter(Boolean).join(' · ');if(nota)set('onota',nota)}
+    const lim=d.es_recibo_servicio&&d.fecha_limite?` · paga antes del ${d.fecha_limite.split('-').reverse().join('/')}`:'';
+    const ojo=d.confianza==='baja'||!d.total?' <b>Revisa bien: la foto no se leyó del todo clara.</b>':'';
+    facStat(k,`<b>Factura leída:</b> ${facEsc(d.proveedor||'sin nombre')} · ${d.total?facFmt(d.total):'sin total'}${d.fecha?' · '+d.fecha.split('-').reverse().join('/'):''}${lim}.${ojo} Revisa los datos y pulsa guardar. ${ver}`,'ok');
+    if(window.confeti&&d.total&&d.confianza!=='baja')confeti()}
+  catch(err){facStat(k,'No se pudo leer la factura: '+facEsc(err.message),'bad')}
+  finally{b.disabled=false;document.getElementById(k+'file').value=''}}
+['fg','fo'].forEach(k=>{const b=document.getElementById(k+'btn'),f=document.getElementById(k+'file');if(!b)return;b.addEventListener('click',()=>f.click());f.addEventListener('change',()=>{if(f.files[0])facLeer(k,f.files[0])})});
+['cancel','ocancel'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',()=>{const k=i?'fo':'fg';FAC[k]=null;facStat(k,'')})});
+(()=>{const box=document.getElementById('iabox');if(!box)return;const st=document.getElementById('iast'),del=document.getElementById('iadel');
+  const show=on=>{st.textContent=on?'Clave guardada: el lector de facturas está activo.':'Aún no hay clave: el botón "Leer factura" no funcionará hasta que la pongas.';st.style.color=on?'var(--ok)':'var(--soft)';del.hidden=!on};
+  let cargado=false;box.addEventListener('toggle',async()=>{if(!box.open||cargado)return;cargado=true;try{show((await api('iakey',{})).ia)}catch(e){st.textContent=e.message}});
+  document.getElementById('iasave').addEventListener('click',async()=>{const v=document.getElementById('iakey').value.trim();if(!v){st.textContent='Pega la clave primero.';return}st.textContent='Revisando la clave con Google…';
+    try{show((await api('iakey',{key:v})).ia);document.getElementById('iakey').value=''}catch(e){st.textContent=e.message;st.style.color='var(--over)'}});
+  del.addEventListener('click',async()=>{if(del.textContent!=='¿Seguro?'){del.textContent='¿Seguro?';setTimeout(()=>del.textContent='Quitar clave',4000);return}del.textContent='Quitar clave';try{show((await api('iakey',{key:''})).ia)}catch(e){st.textContent=e.message}})})();
 </script>
