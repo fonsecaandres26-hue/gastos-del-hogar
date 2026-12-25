@@ -623,7 +623,7 @@ function renderFix(){const list=fijosOrd(),t0=new Date();t0.setHours(0,0,0,0);le
     return `<tr><td>${esc(f.nombre)}<span class="tag">${esc(f.categoria)}</span>${f.aprox?'<span class="tag">aprox.</span>':''}${f.deudaId?'<span class="tag">deuda</span>':''}${f.ref?`<div class="note">Ref. ${esc(f.ref)}</div>`:''}</td><td>Del ${d1} al ${d2}</td><td class="num">${fmt(val)}</td><td>${st}</td><td class="act">${p?`<button type="button" data-fun="${esc(f.id)}">${fDel===p.id?'¿Seguro?':'Deshacer'}</button>`:`<button type="button" class="pri" data-fpay="${esc(f.id)}">Marcar pagado</button>`} <button type="button" data-fed="${esc(f.id)}">Editar</button></td></tr>`}).join('');
   $('fixempty').hidden=list.length>0;$('fx1').textContent=fmt(T);$('fx2').textContent=fmt(P);$('fx3').textContent=fmt(T-P);$('fx3').className=T-P>0?'c-warn':'';
   const m=$('fxalert');m.textContent=urg.length?'Para pagar ya: '+urg.join(', '):'';m.classList.toggle('on',!!urg.length);
-  $('seedbox').hidden=!(isAdm()&&db&&loaded&&!fijos.length&&!seeded&&API_URL===DEFAULT_API)}
+  $('seedbox').hidden=!(isAdm()&&db&&loaded&&!fijos.length&&!seeded)}
 $('fixrows').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!db)return;
   if(b.dataset.fpay){const f=fijos.find(x=>x.id===b.dataset.fpay);if(!f)return;payF=f;$('pdtit').textContent='Pagar: '+f.nombre;$('pdval').value=(+f.monto||0).toLocaleString('es-CO');
     $('pdfecha').value=mes===today().slice(0,7)?today():mes+'-'+String(Math.min(+f.hasta||5,28)).padStart(2,'0');$('pdpaga').innerHTML=$('paga').innerHTML;$('pdpaga').value=f.paga||'Compartido';
