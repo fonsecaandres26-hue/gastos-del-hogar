@@ -268,6 +268,64 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 @keyframes girar{to{transform:rotate(360deg)}}
 .udel{color:var(--over);border-color:rgba(239,68,68,.35)!important}
 .flink{display:inline-block;margin-top:2px;font-size:13px;color:var(--acc);font-weight:500}
+
+/* ==== Versión celular (rediseño) ==== */
+.mbtn{display:none}
+@media(max-width:700px){
+  main{overflow-x:clip}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  header.band{padding:12px 16px 12px!important;position:sticky;top:0;z-index:30}
+  header .top{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+  header h1{font-size:21px;gap:10px}header .logo{width:34px;height:34px}
+  header .sync{font-size:12px;margin-top:2px}
+  .mbtn{display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;background:#1E293B!important;border:0!important;color:#E2E8F0!important;font-weight:700;font-size:16px}
+  header .topr{display:contents}
+  header .who-me,header #theme{display:none}
+  header.menu-open .who-me,header.menu-open #theme{display:flex}
+  header.menu-open .who-me{grid-column:1/-1;flex-wrap:wrap;background:#1E293B;border-radius:12px;padding:10px 12px;gap:10px}
+  header.menu-open #theme{grid-column:1/-1;justify-content:center}
+  header .month{grid-column:1/-1;justify-content:space-between;border-radius:999px;padding:2px}
+  header .month b{font-size:16px;min-width:0}
+  #monthnav[style*="hidden"]{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;background:#0F172A;border-top:1px solid #1E293B;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;overflow:visible!important;flex-wrap:nowrap}
+  .tabs a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:0 2px;border-radius:14px;font-size:11px;font-weight:600;color:#94A3B8;position:relative;text-align:center;white-space:nowrap}
+  .tabs a::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+  .tabs a[aria-current=page]{background:rgba(0,132,255,.16);color:#4DA8FF}
+  .tabs .badge{position:absolute;top:2px;right:calc(50% - 22px);margin:0;line-height:17px;font-size:10px;padding:0 5px}
+  .band{padding:14px 14px}
+  .grid,.two{gap:14px}
+  .card{padding:16px;border-radius:16px}
+  .hero{gap:12px}
+  .hero .big{font-size:38px}
+  .hero .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .hero .kpis div{padding:8px}.hero .kpis b{font-size:15px}.hero .kpis span{font-size:11px;line-height:1.25;display:block}
+  .pie{margin-top:0}.mascota{width:64px;height:64px}.globo{margin-bottom:22px;font-size:12px;padding:7px 10px}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kpis div{padding:8px}.kpis b{font-size:15px}.kpis span{font-size:11px}
+  h2{font-size:18px}
+  .tag{white-space:normal}
+  /* tablas como tarjetas */
+  .stack tbody tr{background:var(--card)!important;border-radius:14px;box-shadow:var(--shadow);margin-bottom:10px;padding:10px 12px!important;border:0!important}
+  .stack tbody tr td{background:transparent!important;padding-inline-start:7.2em}
+  .stack td::before{width:6.8em;margin-inline-start:-7.2em;font-size:12.5px}
+  .stack td.act{padding-inline-start:0;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stack td.act::before{display:none}
+  .stack td.act button{flex:1 1 auto}
+  table.stack{border-collapse:separate}
+  .vermas{width:100%;margin-top:4px}
+  .tools{gap:8px}.tools input,.tools select{flex:1 1 100%}
+  /* formulario plegable */
+  form.card.plegado .form>*:not(.facrow):not(.manual),form.card.plegado button[type=submit],form.card.plegado .msg:not(.on){display:none}
+  form.card.plegado .form>.facrow{display:flex}
+  .manual{display:none}
+  form.card.plegado .manual{display:flex;justify-content:center}
+  .fbtns .fbtn{min-height:50px;font-size:15px}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+  .msg.on{position:sticky;bottom:84px;z-index:20}
+}
+.tabs a[data-v=mes]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.tabs a[data-v=deudas]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='M2 10h20M6 15h4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='M2 10h20M6 15h4'/%3E%3C/svg%3E")}
+.tabs a[data-v=obra]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20h20M5 20V10l7-6 7 6v10'/%3E%3Cpath d='M10 20v-5h4v5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20h20M5 20V10l7-6 7 6v10'/%3E%3Cpath d='M10 20v-5h4v5'/%3E%3C/svg%3E")}
+.tabs a[data-v=casa]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Ccircle cx='12' cy='14' r='2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Ccircle cx='12' cy='14' r='2'/%3E%3C/svg%3E")}
+.tabs a[data-v=usuarios]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5'/%3E%3Ccircle cx='17.5' cy='9' r='2.5'/%3E%3Cpath d='M17 14.5c2.4.2 4 1.8 4.6 4.5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5'/%3E%3Ccircle cx='17.5' cy='9' r='2.5'/%3E%3Cpath d='M17 14.5c2.4.2 4 1.8 4.6 4.5'/%3E%3C/svg%3E")}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1094,4 +1152,33 @@ async function facLeer(k,file){const bs=[document.getElementById(k+'btn'),docume
   document.getElementById('iasave').addEventListener('click',async()=>{const v=document.getElementById('iakey').value.trim();if(!v){st.textContent='Pega la clave primero.';return}st.textContent='Revisando la clave con Google…';
     try{show((await api('iakey',{key:v})).ia);document.getElementById('iakey').value=''}catch(e){st.textContent=e.message;st.style.color='var(--over)'}});
   del.addEventListener('click',async()=>{if(del.textContent!=='¿Seguro?'){del.textContent='¿Seguro?';setTimeout(()=>del.textContent='Quitar clave',4000);return}del.textContent='Quitar clave';try{show((await api('iakey',{key:''})).ia)}catch(e){st.textContent=e.message}})})();
+</script>
+<script>
+/* ---- Ajustes para celular ---- */
+(()=>{const mq=matchMedia('(max-width:700px)'),hd=document.querySelector('header.band'),top=hd&&hd.querySelector('.top');
+  if(top&&!top.querySelector('.mbtn')){const b=document.createElement('button');b.type='button';b.className='mbtn';b.setAttribute('aria-label','Menú de la cuenta');b.setAttribute('aria-expanded','false');
+    const upd=()=>{const n=(document.getElementById('mename')||{}).textContent||'';b.textContent=(n.trim()[0]||'☰').toUpperCase()};upd();new MutationObserver(upd).observe(document.getElementById('mename'),{childList:true,characterData:true,subtree:true});
+    b.addEventListener('click',()=>{const o=hd.classList.toggle('menu-open');b.setAttribute('aria-expanded',o)});top.insertBefore(b,top.children[1]||null)}
+  document.addEventListener('click',e=>{if(hd&&hd.classList.contains('menu-open')&&!hd.contains(e.target))hd.classList.remove('menu-open')});
+  addEventListener('hashchange',()=>{hd&&hd.classList.remove('menu-open');scrollTo({top:0})});
+  const tm=document.querySelector('.tabs a[data-v=mes]'),tn=tm&&[...tm.childNodes].find(n=>n.nodeType===3);
+  const lab=()=>{if(tn)tn.textContent=mq.matches?'Mes':'Gastos del mes'};lab();mq.addEventListener&&mq.addEventListener('change',lab);
+  /* formularios plegables: en el celular se ve primero la cámara */
+  [['f','desc'],['of','odesc']].forEach(([fid,first])=>{const f=document.getElementById(fid);if(!f)return;const form=f.querySelector('.form');if(!form)return;
+    const m=document.createElement('div');m.className='full manual';m.innerHTML='<button type="button" class="ghost">Escribir el gasto a mano</button>';form.insertBefore(m,form.children[1]||null);
+    const abrir=()=>{f.classList.remove('plegado')};m.querySelector('button').addEventListener('click',()=>{abrir();const x=document.getElementById(first);x&&x.focus()});
+    if(mq.matches)f.classList.add('plegado');
+    new MutationObserver(()=>{const st=f.querySelector('.fstat');if(st&&/ok|bad/.test(st.className))abrir()}).observe(f,{subtree:true,attributes:true,attributeFilter:['class']});
+    f.addEventListener('reset',()=>{if(mq.matches)setTimeout(()=>{if(!f.querySelector('#cancel:not([hidden]),#ocancel:not([hidden])'))f.classList.add('plegado')},0)});
+    const obs=new MutationObserver(()=>{const t=f.querySelector('h2');if(t&&/^Editar/.test(t.textContent))abrir()});const h=f.querySelector('h2');h&&obs.observe(h,{childList:true,characterData:true,subtree:true})});
+  /* listas largas: en el celular muestra 15 y un botón "Ver todos" */
+  const LIM=15,todo=new WeakSet();
+  const recortar=tb=>{if(!mq.matches)return;const rows=[...tb.rows];let btn=tb.closest('table').parentElement.querySelector(':scope > .vermas');
+    if(rows.length<=LIM||todo.has(tb)){rows.forEach(r=>r.style.display='');if(btn)btn.remove();return}
+    rows.forEach((r,i)=>r.style.display=i<LIM?'':'none');
+    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='vermas';btn.addEventListener('click',()=>{todo.add(tb);recortar(tb)});tb.closest('table').insertAdjacentElement('afterend',btn)}
+    btn.textContent='Ver todos ('+rows.length+')'};
+  ['rows','orows'].forEach(id=>{const tb=document.getElementById(id);if(!tb)return;new MutationObserver(()=>recortar(tb)).observe(tb,{childList:true});recortar(tb)});
+  mq.addEventListener&&mq.addEventListener('change',()=>{['f','of'].forEach(id=>{const f=document.getElementById(id);f&&f.classList.toggle('plegado',mq.matches)});['rows','orows'].forEach(id=>{const tb=document.getElementById(id);tb&&recortar(tb)})});
+})();
 </script>
