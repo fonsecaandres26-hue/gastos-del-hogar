@@ -264,6 +264,7 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 .fstat.bad{color:var(--over);background:rgba(239,68,68,.07);border-left:4px solid var(--over);padding:8px 10px;border-radius:8px}
 .fstat.wait::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:girar .8s linear infinite;vertical-align:-1px}
 @keyframes girar{to{transform:rotate(360deg)}}
+.udel{color:var(--over);border-color:rgba(239,68,68,.35)!important}
 .flink{display:inline-block;margin-top:2px;font-size:13px;color:var(--acc);font-weight:500}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -948,8 +949,12 @@ function renderU(){if(!isAdm())return;const p=usuarios.filter(u=>u.estado==='pen
     <td><select aria-label="Rol de ${k}"${self?' disabled':''}><option value="usuario"${u.rol==='usuario'?' selected':''}>Usuario</option><option value="admin"${u.rol==='admin'?' selected':''}>Administrador</option></select></td>
     <td><select aria-label="Estado de ${k}"${self?' disabled':''}><option value="pendiente"${u.estado==='pendiente'?' selected':''}>Pendiente</option><option value="activo"${u.estado==='activo'?' selected':''}>Activo</option><option value="bloqueado"${u.estado==='bloqueado'?' selected':''}>Bloqueado</option></select></td>
     <td>${esc(u.ultimo?new Date(u.ultimo).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'}):'—')}</td>
-    <td class="act"><button type="button" data-us="${k}">${u.estado==='pendiente'?'Activar':'Guardar'}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Aún no hay usuarios.</td></tr>'}
-$('urows').addEventListener('click',async e=>{const em=e.target.dataset.us;if(!em)return;const tr=e.target.closest('tr'),[rol,est]=tr.querySelectorAll('select');
+    <td class="act"><button type="button" data-us="${k}">${u.estado==='pendiente'?'Activar':'Guardar'}</button>${self?'':` <button type="button" class="udel" data-udel="${k}">${uDel===u.email?'¿Seguro?':'Eliminar'}</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Aún no hay usuarios.</td></tr>'}
+let uDel=null;
+$('urows').addEventListener('click',async e=>{const dm=e.target.dataset.udel;if(dm){if(uDel!==dm){uDel=dm;renderU();setTimeout(()=>{if(uDel===dm){uDel=null;renderU()}},4000);return}
+    uDel=null;e.target.disabled=true;try{const r=await api('user',{email:dm,eliminar:true});usuarios=r.usuarios||usuarios.filter(u=>u.email!==dm);renderU();render();say('Usuario eliminado. Lo que registró se conserva; si vuelve a entrar quedará pendiente (para impedirlo, bloquéalo en vez de eliminarlo).','umsg')}
+    catch(err){say(err.message,'umsg');renderU()}return}
+  const em=e.target.dataset.us;if(!em)return;const tr=e.target.closest('tr'),[rol,est]=tr.querySelectorAll('select');
   const pend=est.value==='pendiente'&&e.target.textContent==='Activar';
   e.target.disabled=true;try{const r=await api('user',{email:em,nombre:tr.querySelector('input').value.trim(),rol:rol.value,estado:pend?'activo':est.value});usuarios=r.usuarios||usuarios;renderU();render();say(pend?'Usuario activado.':'Usuario actualizado.','umsg')}
   catch(err){say(err.message==='permiso'?'No tienes permiso.':err.message,'umsg')}finally{e.target.disabled=false}});
