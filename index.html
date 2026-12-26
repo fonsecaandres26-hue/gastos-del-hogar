@@ -331,6 +331,36 @@ dialog{border:0;border-radius:16px;background:var(--card);box-shadow:0 20px 60px
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 input[type=date]::-webkit-calendar-picker-indicator{opacity:.7}
+
+/* Movimientos desplegables */
+details.mov{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:0 clamp(14px,2.5vw,24px)}
+details.mov>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0}
+details.mov>summary::-webkit-details-marker{display:none}
+details.mov>summary h2{margin:0}
+details.mov>summary .cnt{font-size:13px;color:var(--soft);background:var(--plane);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.mov>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2.5px solid var(--soft);border-bottom:2.5px solid var(--soft);transform:rotate(45deg);transition:transform .2s;flex:none}
+details.mov[open]>summary::after{transform:rotate(-135deg)}
+details.mov[open]{padding-bottom:16px}
+@media(max-width:700px){details.mov{background:transparent;box-shadow:none;padding:0}details.mov>summary{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:8px 14px;margin-bottom:10px}}
+/* Botón de alerta de deudas */
+.dics{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.debt div[style*="display:flex"]{flex-wrap:wrap}.debt div[style*="display:flex"]>button{flex:1 1 auto;white-space:nowrap}.debt .dics{flex:1 1 100%!important;border-color:var(--acc);color:var(--acc)}
+/* Gordito de deudas */
+.dfill{display:flex;align-items:center;gap:18px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px 24px;min-height:220px;overflow:hidden;position:relative}
+.dfill .gordo{width:170px;height:170px;flex:none}
+.dfill .gordo svg{width:100%;height:100%;overflow:visible}
+.dfill .gordo *{transform-box:fill-box}
+.dfill h3{font-size:20px;margin-bottom:6px}.dfill p{margin:0;color:var(--soft);font-size:14px;line-height:1.5;max-width:42ch}
+.g-body{animation:g-resp 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.g-eye{animation:m-blink 4.6s infinite;transform-origin:center}
+.g-coin{animation:g-coin 2.8s ease-in-out infinite;transform-origin:center}
+.g-coin.b{animation-delay:-1.4s}
+.g-sh{animation:g-sh 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes g-resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,.95)}}
+@keyframes g-sh{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.08)}}
+@keyframes g-coin{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(8deg)}}
+@media(max-width:700px){.dfill{display:none!important}}
+@media(prefers-reduced-motion:reduce){.dfill *{animation:none!important}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -813,7 +843,7 @@ function sim(d){const ea=(parseFloat(String(d.tasa??'').replace(',','.'))||0)/10
   if(B<=0)n=0;else if(c>0){if(im===0)n=Math.ceil(B/c);else if(c>B*im)n=Math.ceil(-Math.log(1-B*im/c)/Math.log(1+im));else bad=true}
   return {saldo:Math.max(0,B+acc),capital:B,acc,capP,intP,paid,yP,yI,n,bad,pays,im}}
 function dWarn(d){const t=parseFloat(String(d.tasa??'').replace(',','.'));return !(+d.saldo)?'Falta el saldo: edita la deuda y pon el del último extracto.':!d.tasa?'Falta la tasa efectiva anual: por ahora el saldo no suma intereses.':t>60?'La tasa ('+d.tasa+' %) parece muy alta. Debe ser la efectiva anual del extracto, por ejemplo 12,5.':''}
-function renderD(){const y=today().slice(0,4);
+function renderD(){window.__deudas=deudas;const y=today().slice(0,4);
   $('gdeuda').innerHTML='<option value="">— Ninguna —</option>'+deudas.map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');
   $('pdeuda').innerHTML=deudas.map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');
   {const v=$('fdeuda').value;$('fdeuda').innerHTML='<option value="">No</option>'+deudas.map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');$('fdeuda').value=v}
@@ -837,7 +867,7 @@ function dReset(){dEdit=null;$('df').reset();$('dfecha').value=today();$('dftitl
 $('df').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const id=dEdit||newId('d');
   const d={nombre:$('dnom').value.trim(),entidad:$('dent').value.trim(),tipo:$('dtipo').value,saldo:parseN($('dsaldo').value),fecha:$('dfecha').value,tasa:$('dtasa').value.trim().replace('.',','),cuota:parseN($('dcuota').value),dia:Math.min(31,parseN($('ddia').value))||null,orig:parseN($('dorig').value)||null,ref:$('dref').value.trim(),nota:deudas.find(x=>x.id===id)?.nota||'',creado:deudas.find(x=>x.id===id)?.creado||Date.now()};
   {const t=parseFloat(String(d.tasa).replace(',','.'));if(t>60)return say('Revisa la tasa: debe ser la efectiva anual del extracto (ej. 12,5), no '+d.tasa+' %.','dmsg')}
-  try{await db.collection('deudas').doc(id).set(d);say(dEdit?'Deuda actualizada.':'Deuda agregada.','dmsg');dReset()}catch(err){say('No se pudo guardar la deuda.','dmsg')}});
+  try{await db.collection('deudas').doc(id).set(d);say(dEdit?'Deuda actualizada.':'Deuda agregada.','dmsg');if(d.dia&&d.cuota&&window.debtICS)debtICS(Object.assign({id},d),true);dReset()}catch(err){say('No se pudo guardar la deuda.','dmsg')}});
 $('dcancel').addEventListener('click',dReset);
 $('debts').addEventListener('click',async e=>{const ed=e.target.dataset.ded,dl=e.target.dataset.dde;
   if(ed){const d=deudas.find(x=>x.id===ed);if(!d)return;dEdit=ed;const r=sim(d);$('dnom').value=d.nombre||'';$('dent').value=d.entidad||'';$('dtipo').value=d.tipo||'Otro';
@@ -1185,5 +1215,59 @@ async function facLeer(k,file){const bs=[document.getElementById(k+'btn'),docume
     btn.textContent='Ver todos ('+rows.length+')'};
   ['rows','orows'].forEach(id=>{const tb=document.getElementById(id);if(!tb)return;new MutationObserver(()=>recortar(tb)).observe(tb,{childList:true});recortar(tb)});
   mq.addEventListener&&mq.addEventListener('change',()=>{['f','of'].forEach(id=>{const f=document.getElementById(id);f&&f.classList.toggle('plegado',mq.matches)});['rows','orows'].forEach(id=>{const tb=document.getElementById(id);tb&&recortar(tb)})});
+})();
+</script>
+<script>
+/* ---- Movimientos desplegables, alertas de deudas y gordito ---- */
+(()=>{const $$=id=>document.getElementById(id);
+  const fmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+  /* 1. Movimientos del mes y de la obra como desplegables */
+  [['rows','mov-mes'],['orows','mov-obra']].forEach(([tb,key])=>{const t=$$(tb);if(!t)return;const wrap=t.closest('.wrap');const h=wrap&&wrap.querySelector(':scope > h2');if(!h||wrap.querySelector('details.mov'))return;
+    const d=document.createElement('details');d.className='mov';const sm=document.createElement('summary');const cnt=document.createElement('span');cnt.className='cnt';
+    h.replaceWith(d);sm.appendChild(h);sm.appendChild(cnt);d.appendChild(sm);
+    [...wrap.children].filter(x=>x!==d).forEach(x=>d.appendChild(x));
+    try{d.open=localStorage.getItem('gh-'+key)==='1'}catch(e){}
+    d.addEventListener('toggle',()=>{try{localStorage.setItem('gh-'+key,d.open?'1':'0')}catch(e){}});
+    const upd=()=>{const rows=[...t.rows].filter(r=>!r.querySelector('.empty'));let tot=0;rows.forEach(r=>{const b=r.querySelector('td.num b, td.num');if(b)tot+=Number(b.textContent.replace(/[^\d]/g,''))||0});
+      cnt.textContent=rows.length?rows.length+(rows.length===1?' movimiento · ':' movimientos · ')+fmt(tot):'Sin movimientos'};
+    new MutationObserver(upd).observe(t,{childList:true});upd();
+    /* si editan un registro desde la tabla, se cierra el foco arriba igual que antes */
+  });
+  /* 2. Alertas de cuotas de deudas en el calendario */
+  const ymdK=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),HOL={};
+  function hol(y){if(HOL[y])return HOL[y];const s=new Set(),add=d=>s.add(ymdK(d)),mon=d=>{const r=new Date(d),w=r.getDay();if(w!==1)r.setDate(r.getDate()+(8-w)%7);return r};
+    const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+    const E=new Date(y,Math.floor(n/31)-1,n%31+1),off=x=>{const r=new Date(E);r.setDate(r.getDate()+x);return r};
+    [[0,1],[4,1],[6,20],[7,7],[11,8],[11,25]].forEach(([mm,dd])=>add(new Date(y,mm,dd)));[[0,6],[2,19],[5,29],[7,15],[9,12],[10,1],[10,11]].forEach(([mm,dd])=>add(mon(new Date(y,mm,dd))));
+    add(off(-3));add(off(-2));add(mon(off(39)));add(mon(off(60)));add(mon(off(68)));return HOL[y]=s}
+  const habil=d=>d.getDay()!==0&&d.getDay()!==6&&!hol(d.getFullYear()).has(ymdK(d));
+  const ymd=d=>ymdK(d).replace(/-/g,''),esc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),dm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+  window.debtICS=(d,auto)=>{const dia=+d.dia;if(!dia||!d.cuota){alert('Ponle a la deuda la cuota y el día de pago para crear la alerta.');return}
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gastos del hogar//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Cuotas de deudas'],st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',hoy=new Date();hoy.setHours(0,0,0,0);
+    let n=0;for(let k=0;n<12&&k<14;k++){const y=hoy.getFullYear(),mo=hoy.getMonth()+k,last=new Date(y,mo+1,0).getDate(),vence=new Date(y,mo,Math.min(dia,last));if(vence<hoy)continue;
+      const al=new Date(vence);al.setDate(al.getDate()-1);while(!habil(al))al.setDate(al.getDate()-1);const fin=new Date(al);fin.setDate(fin.getDate()+1);n++;
+      L.push('BEGIN:VEVENT','UID:deuda-'+(d.id||d.nombre)+'-'+ymd(vence).slice(0,6)+'@gastos-del-hogar','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+ymd(al),'DTEND;VALUE=DATE:'+ymd(fin),
+        'SUMMARY:'+esc('Pagar cuota: '+d.nombre+' ('+fmt(d.cuota)+')'),'DESCRIPTION:'+esc('La cuota de '+d.nombre+(d.entidad?' ('+d.entidad+')':'')+' vence el '+dm(vence)+'. Cuando la pagues, regístrala en Gastos del hogar → Deudas.'),
+        'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc('Pagar cuota de '+d.nombre),'TRIGGER:PT8H','END:VALARM','END:VEVENT')}
+    L.push('END:VCALENDAR');const blob=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Alerta cuota '+String(d.nombre).replace(/[^\wáéíóúñÁÉÍÓÚÑ .-]/g,'')+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    const m=$$('dmsg');if(m){m.textContent=(auto?'Deuda guardada. ':'')+'Se descargaron 12 alertas de la cuota de '+d.nombre+' (un día hábil antes de cada pago). Ábrelas para agregarlas a tu calendario.';m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),7000)}};
+  const deb=$$('debts');
+  const decorar=()=>{if(!deb)return;deb.querySelectorAll('[data-ded]').forEach(b=>{const box=b.parentElement;if(box.querySelector('[data-dics]'))return;const id=b.dataset.ded,d=(window.__deudas||[]).find(x=>x.id===id);if(!d||!d.dia||!d.cuota)return;
+      const c=document.createElement('button');c.type='button';c.className='dics';c.dataset.dics=id;c.textContent='Alerta en calendario';box.appendChild(c)});
+    gordo()};
+  deb&&deb.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.dics;if(!id)return;const d=(window.__deudas||[]).find(x=>x.id===id);if(d)debtICS(d)});
+  /* 3. Gordito que llena el espacio cuando hay pocas deudas */
+  const GORDO=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse class="g-sh" cx="60" cy="112" rx="40" ry="5" fill="#000" opacity=".18"/><g class="g-coin"><circle cx="22" cy="30" r="9" fill="#FFC933" stroke="#E0A800" stroke-width="2.5"/><text x="22" y="34" font-size="11" text-anchor="middle" font-weight="700" fill="#B45309" font-family="sans-serif">$</text></g><g class="g-coin b"><circle cx="100" cy="22" r="7" fill="#FFC933" stroke="#E0A800" stroke-width="2.5"/></g><g class="g-body"><path d="M38 100v9M52 102v8M68 102v8M82 100v9" stroke="#EC4899" stroke-width="8" stroke-linecap="round"/><path d="M30 38l6-18l14 12z" fill="#F472B6"/><path d="M90 38l-6-18l-14 12z" fill="#F472B6"/><ellipse cx="60" cy="68" rx="46" ry="40" fill="#FBA4C8"/><ellipse cx="60" cy="80" rx="26" ry="18" fill="#FCC7DC"/><rect x="50" y="30" width="20" height="5" rx="2.5" fill="#BE185D"/><ellipse cx="60" cy="68" rx="13" ry="10" fill="#F472B6"/><circle cx="55" cy="68" r="2.6" fill="#9D174D"/><circle cx="65" cy="68" r="2.6" fill="#9D174D"/><ellipse class="g-eye" cx="42" cy="54" rx="4" ry="5" fill="#0F172A"/><ellipse class="g-eye" cx="78" cy="54" rx="4" ry="5" fill="#0F172A"/><circle cx="30" cy="70" r="6" fill="#F472B6" opacity=".6"/><circle cx="90" cy="70" r="6" fill="#F472B6" opacity=".6"/><path d="M52 85q8 6 16 0" stroke="#9D174D" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`;
+  let fill=null;
+  function gordo(){if(!deb)return;const cards=[...deb.children].filter(x=>x!==fill&&x.tagName==='ARTICLE'),n=cards.length;
+    if(!fill){fill=document.createElement('div');fill.className='dfill';fill.setAttribute('aria-hidden','true');fill.innerHTML='<div class="gordo">'+GORDO+'</div><div><h3></h3><p></p></div>'}
+    if(!n){fill.remove();return}
+    const cols=getComputedStyle(deb).gridTemplateColumns.split(' ').filter(Boolean).length||1,rem=n%cols;
+    if(cols<2||rem===0){fill.remove();return}
+    fill.style.gridColumn='span '+(cols-rem);if(fill.parentElement!==deb||deb.lastElementChild!==fill)deb.appendChild(fill);
+    const ds=window.__deudas||[],faltan=ds.reduce((a,d)=>a+(+d.cuota||0),0);
+    fill.querySelector('h3').textContent=n===1?'Soy Ahorrito y vigilo tu deuda':'¡Vamos tumbando deudas!';
+    fill.querySelector('p').textContent=(n===1?'Por ahora solo hay una deuda. ':'Tienes '+n+' deudas activas. ')+(faltan?'Cada mes se van '+fmt(faltan)+' en cuotas: cada pago me pone un poquito más flaco. ':'')+'Registra los pagos aquí al lado para que el saldo baje solo.'}
+  if(deb){new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(x=>x!==fill)))decorar()}).observe(deb,{childList:true});addEventListener('resize',gordo);decorar()}
 })();
 </script>
